@@ -1,69 +1,108 @@
-# Café Origen – Motor de analítica de ventas (v0.2)
+# Café Origen – Motor de analítica de ventas (v1.0)
 
-## ¿Qué es?
-Un programa en JavaScript (Node.js) que lee el historial de ventas de Café Origen y genera un reporte de negocio legible en la consola, sin necesidad de abrir el código.
+Programa en JavaScript (Node.js) que lee el historial de ventas de Café Origen y, con un solo comando, muestra un reporte de negocio completo en la consola. Con 100.000 ventas se genera en menos de un segundo, y sus funciones crecen de forma lineal con la cantidad de datos.
 
 ## Requisitos
-- Node.js instalado (versión 18 o superior).
+
+- **Node.js 18 o superior** (descarga en https://nodejs.org). Para comprobar la versión: `node --version`
+- **Git**, solo para clonar el repositorio.
+- No hay dependencias externas: **no hace falta `npm install`**.
+
+## Instalación
+
+    git clone https://github.com/ST1Uon3/cafe-origen-analitica.git
+    cd cafe-origen-analitica
 
 ## Cómo ejecutarlo
-Desde la carpeta del proyecto:
 
-    node src\reporte.js
+Reporte con los datos reales del Día 1 (12 ventas):
 
-Otros comandos:
+    node src/reporte.js
 
-    node src\explorar.js    (exploración inicial de los datos)
-    node src\verificar.js   (comprueba que los ciclos y los métodos dan lo mismo)
-    node src\depurar.js     (reproduce y demuestra la corrección de errores reportados)
-    node src\medir.js       (cuenta las operaciones de cada función al crecer los datos)
-    node src\medirRecurrentes.js   (mide el tiempo de clientesRecurrentes al crecer los datos)
-    node src\comparar.js   (compara tiempo y memoria de una cadena de métodos y un recorrido único)
-    node src\medirRendimiento.js   (mide todas las funciones y actualiza RENDIMIENTO.md)
-    node src\verificarRecurrentes.js   (comprueba que las tres versiones de clientes recurrentes dan lo mismo)
-    node src\medirOptimizacion.js      (mide las tres versiones con hasta 100.000 ventas)
-    node src\verificarCatalogo.js     (comprueba combos de regalo y frecuencias del Día 3)
-    node src\verificarVentanas.js     (compara ventana deslizante y prueba dos punteros)
+Reporte con una cantidad cualquiera de ventas generadas al azar (por ejemplo 100.000):
 
-Si las tildes se ven raras en cmd, ejecuta antes `chcp 65001`.
+    node src/reporte.js 100000
 
-## ¿Qué preguntas responde?
-- ¿Cuánto se vendió en total?
-- ¿Cuántas unidades salieron?
-- ¿Cuál fue la venta más grande?
-- ¿Cuánto gasta en promedio un cliente por compra (ticket promedio)?
-- ¿Cuánto se vendió en cada ciudad?
-- ¿Qué productos vendieron más unidades?
-- ¿Cuáles son los 3 productos que más dinero generaron?
-- ¿Cómo le fue a la tienda en un día específico (incluso si no hubo ventas)?
-- ¿Cuánto crece el trabajo de cada función cuando crecen los datos?
-- ¿Qué clientes compraron más de una vez?
-- ¿Cuánta memoria adicional usa cada versión de un cálculo?
-- ¿Cuánto tardaría cada reporte con 1.000.000 de ventas y qué conviene optimizar primero?
-- ¿Cuántas veces compró cada cliente?
+Si en Windows las tildes o la `$` se ven raras, ejecuta antes `chcp 65001`.
 
-## Estructura
-- `src/datos.js`: ventas originales (12 registros, con sus errores)
-- `src/analitica.js`: funciones de análisis (ciclos y métodos de arreglo)
-- `src/reporte.js`: reporte de negocio por consola
-- `src/explorar.js`: exploración inicial de los datos
-- `src/verificar.js`: verificación de ciclos contra métodos
-- `src/depurar.js`: reproducción de errores reportados
-- `bitacora.md`: decisiones, casos borde y depuración
-- `src/generador.js`: genera historiales de ventas de tamaño n
-- `src/medir.js`: cuenta las operaciones de cada función al crecer n
-- `src/medirRecurrentes.js`: mide y estima el tiempo de clientesRecurrentes
-- `src/comparar.js`: compara una cadena de métodos con un recorrido único
-- `src/medirRendimiento.js`: mide el rendimiento de todas las funciones
-- `RENDIMIENTO.md`: informe técnico de rendimiento (tiempo, memoria, proyección y riesgos)
-- `src/verificarRecurrentes.js`: verifica las versiones de clientes recurrentes
-- `src/medirOptimizacion.js`: mide la mejora de la optimización
-- `src/catalogo.js`: catálogo de fin de año y funciones de combos y frecuencias
-- `src/verificarCatalogo.js`: comprueba los casos del microreto 2 del Día 3
-- `src/ventanas.js`: fuerza bruta y ventana deslizante, y búsqueda de pares cercanos
-- `src/verificarVentanas.js`: verifica resultados y compara tiempos para 100.000 días
+### Otros comandos
+
+    node src/verificar.js              (comprueba que los ciclos y los métodos dan lo mismo)
+    node src/verificarRecurrentes.js   (comprueba las tres versiones de clientes recurrentes)
+    node src/medirReportes.js          (compara el reporte v0.1 con el v1.0 y actualiza RENDIMIENTO.md)
+    node src/medirRendimiento.js       (mide cada función y actualiza RENDIMIENTO.md)
+    node src/depurar.js                (reproduce y demuestra la corrección de errores reportados)
+
+## Qué muestra el reporte
+
+| Sección | Qué responde |
+|---|---|
+| Resumen general | Total vendido, unidades, ticket promedio, ventas válidas y venta mayor |
+| Ventas por ciudad | Cuánto se vendió en cada ciudad |
+| Unidades por producto | Ranking de productos por unidades |
+| Top 3 productos por valor | Los tres productos que más dinero generaron |
+| Clientes recurrentes | Cuántos clientes compraron más de una vez |
+| Producto estrella por ciudad | El producto más vendido en cada ciudad |
+| Combo de regalo sugerido | La pareja de productos que más clientes compraron |
+| Cliente para cupón | El cliente recurrente que más gastó |
+| Mejor semana | La semana (lunes a domingo) con más ventas |
+| Resumen de un día | Un día con ventas y uno sin ventas |
+
+## Preguntas que responde
+
+- ¿Cuánto se vendió en total y cuántas unidades salieron?
+- ¿Cuál fue la venta más grande y cuánto gasta en promedio un cliente por compra?
+- ¿Cuánto se vendió en cada ciudad y qué producto es el estrella de cada una?
+- ¿Qué productos venden más unidades y cuáles generan más dinero?
+- ¿Cuántos clientes son recurrentes y a cuál conviene darle un cupón?
+- ¿Qué dos productos conviene ofrecer juntos como combo de regalo?
+- ¿Cuál fue la mejor semana de ventas?
+- ¿Cómo le fue a la tienda en un día específico, incluso si no hubo ventas?
+- ¿Cuánto crece el trabajo y la memoria de cada función cuando crecen los datos?
+
+## Estructura del proyecto
+
+    cafe-origen-analitica/
+    ├── src/
+    │   ├── datos.js                 ventas originales (12 registros, con sus errores)
+    │   ├── analitica.js             funciones de análisis del motor
+    │   ├── formato.js               formato en pesos y alineación del reporte
+    │   ├── reporte.js               reporte final v1.0 (punto de entrada)
+    │   ├── reporteV01.js            reporte de la v0.1, para compararlo
+    │   ├── generador.js             genera historiales de n ventas
+    │   ├── explorar.js              exploración inicial de los datos
+    │   ├── verificar.js             ciclos contra métodos
+    │   ├── verificarRecurrentes.js  versiones de clientes recurrentes
+    │   ├── depurar.js               errores reportados por la gerente
+    │   ├── medir.js                 conteo de operaciones
+    │   ├── medirRecurrentes.js      diagnóstico del algoritmo original
+    │   ├── medirOptimizacion.js     original contra Set y Map
+    │   ├── medirRendimiento.js      mide todas las funciones
+    │   ├── medirReportes.js         compara el reporte v0.1 con el v1.0
+    │   └── comparar.js              cadena de métodos contra una pasada
+    ├── RENDIMIENTO.md               informe técnico: complejidad, proyección y riesgos
+    ├── bitacora.md                  decisiones, planes, mediciones y cierre de la semana
+    └── README.md                    este documento
+
+## Rendimiento
+
+Cada función está clasificada en tiempo y memoria en [RENDIMIENTO.md](RENDIMIENTO.md), con mediciones reales, una proyección a 1.000.000 de ventas y la comparación entre la v0.1 y la v1.0. La mejora principal fue reemplazar el algoritmo de clientes recurrentes, que tardaba minutos con 100.000 ventas, por uno con `Set` y `Map` que tarda milisegundos.
 
 ## Decisiones importantes
-- Las ventas con cantidad 0 no cuentan como ventas válidas en el ticket promedio.
-- Los nombres de ciudad se normalizan, así "Bogotá", "Bogotá " y "bogotá" son el mismo grupo.
-- Si un día no tiene ventas, el reporte lo indica y el ticket promedio es 0 (no NaN).
+
+- Los datos originales no se modifican: la limpieza se hace al calcular (por ejemplo, "medellín" y "Medellín" cuentan como la misma ciudad).
+- Las ventas con cantidad 0 no cuentan como ventas válidas en el ticket promedio, pero sí cuentan como compra de un cliente.
+- Un día sin ventas muestra "Sin ventas" y un ticket promedio de 0, nunca `NaN`.
+- Si hay empates (producto estrella, combo, cupón, semana), gana el primero por orden alfabético.
+
+## Versiones
+
+- **v0.1**: reporte básico por consola y depuración de errores reportados.
+- **v0.2**: informe técnico de rendimiento (`RENDIMIENTO.md`).
+- **v1.0**: clientes recurrentes optimizados, cinco secciones nuevas en el reporte y comparación de rendimiento con la v0.1.
+
+## Solución de problemas
+
+- **`node` no se reconoce como comando:** instala Node.js y abre una terminal nueva.
+- **`Cannot find module`:** ejecuta los comandos desde la carpeta `cafe-origen-analitica`, no desde `src`.
+- **Parámetro no válido:** el número de ventas debe ser un entero positivo, por ejemplo `node src/reporte.js 5000`.
