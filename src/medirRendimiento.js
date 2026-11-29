@@ -20,6 +20,13 @@ const {
   primeraVenta,
   clientesRecurrentes,
   totalCiudadUnaPasada,
+  clientesRecurrentesSet,
+  comprasPorCliente,
+  clientesRecurrentesMap,
+  productoEstrellaPorCiudad,
+  comboRegaloSugerido,
+  clienteParaCupon,
+  mejorSemana,
 } = require("./analitica");
 
 const N = 10000;
@@ -144,7 +151,7 @@ const funciones = [
   },
   {
     nombre: "clientesRecurrentes", clase: "O(n²)", proyectar: true, repeticiones: 3,
-    queHace: "Lista los clientes que compraron más de una vez.",
+    queHace: "Versión original (ciclos anidados) de clientes recurrentes. Reemplazada por clientesRecurrentesMap en v1.0: el reporte ya no la usa.",
     tiempo: "O(n²)", espacio: "O(n)",
     justificacion: "Ciclos anidados: n(n − 1)/2 comparaciones. includes agrega un costo oculto (peor caso O(n³)). El arreglo recurrentes crece hasta n/2.",
     ejecutar: () => clientesRecurrentes(ventas),
@@ -162,6 +169,56 @@ const funciones = [
     tiempo: "O(n)", espacio: "O(1)",
     justificacion: "Un recorrido, un acumulador y ningún arreglo intermedio.",
     ejecutar: () => totalCiudadUnaPasada(ventas, "Medellín"),
+  },
+
+    {
+    nombre: "clientesRecurrentesSet", clase: "O(n)", proyectar: true, repeticiones: 50,
+    queHace: "Clientes que compraron más de una vez, con dos Set (vistos y recurrentes).",
+    tiempo: "O(n)", espacio: "O(c)",
+    justificacion: "Un recorrido; has y add en un Set cuestan O(1) en promedio. c = clientes distintos.",
+    ejecutar: () => clientesRecurrentesSet(ventas),
+  },
+  {
+    nombre: "comprasPorCliente", clase: "O(n)", proyectar: true, repeticiones: 50,
+    queHace: "Cuántas compras hizo cada cliente (Map cliente -> compras).",
+    tiempo: "O(n)", espacio: "O(c)",
+    justificacion: "Un recorrido con get y set en un Map (O(1) en promedio); una entrada por cliente distinto.",
+    ejecutar: () => comprasPorCliente(ventas),
+  },
+  {
+    nombre: "clientesRecurrentesMap", clase: "O(n)", proyectar: true, repeticiones: 50,
+    queHace: "Clientes recurrentes obtenidos del Map de compras (versión usada en el reporte).",
+    tiempo: "O(n)", espacio: "O(c)",
+    justificacion: "Un recorrido de las ventas y otro de los c clientes (c ≤ n).",
+    ejecutar: () => clientesRecurrentesMap(ventas),
+  },
+  {
+    nombre: "productoEstrellaPorCiudad", clase: "O(n)", proyectar: true, repeticiones: 50,
+    queHace: "Producto con más unidades vendidas en cada ciudad.",
+    tiempo: "O(n)", espacio: "O(g·p)",
+    justificacion: "Un recorrido agrupando en Maps; el máximo se busca sobre los grupos (g·p ≤ n), no sobre las ventas.",
+    ejecutar: () => productoEstrellaPorCiudad(ventas),
+  },
+  {
+    nombre: "comboRegaloSugerido", clase: "O(n)", proyectar: true, repeticiones: 50,
+    queHace: "Pareja de productos que más clientes distintos compraron.",
+    tiempo: "O(n + c·p²)", espacio: "O(c·p)",
+    justificacion: "Un recorrido para agrupar productos por cliente y luego parejas por cliente. Con catálogo fijo (p = 5) los ciclos internos son constantes y el total es O(n).",
+    ejecutar: () => comboRegaloSugerido(ventas),
+  },
+  {
+    nombre: "clienteParaCupon", clase: "O(n)", proyectar: true, repeticiones: 50,
+    queHace: "Cliente recurrente que más dinero ha gastado.",
+    tiempo: "O(n)", espacio: "O(c)",
+    justificacion: "Un recorrido acumulando compras y gasto por cliente en un Map; el máximo se busca sobre los c clientes.",
+    ejecutar: () => clienteParaCupon(ventas),
+  },
+  {
+    nombre: "mejorSemana", clase: "O(n)", proyectar: true, repeticiones: 50,
+    queHace: "Semana (lunes a domingo) con más ventas.",
+    tiempo: "O(n)", espacio: "O(s)",
+    justificacion: "Un recorrido que suma por semana; la semana de cada fecha se guarda en caché. s = semanas y fechas distintas.",
+    ejecutar: () => mejorSemana(ventas),
   },
 ];
 
