@@ -255,6 +255,130 @@ function clientesRecurrentesMap(ventas) {
   return recurrentes;
 }
 
+// ===== Día 3, entrega v1.0: funciones nuevas del reporte final =====
+
+// Suma días a una fecha "AAAA-MM-DD" y devuelve otra fecha "AAAA-MM-DD"
+function sumarDias(fecha, dias) {
+  const d = new Date(fecha + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+// Lunes de la semana de una fecha: "2026-09-03" -> "2026-08-31"
+function inicioSemana(fecha) {
+  const dia = new Date(fecha + "T00:00:00Z").getUTCDay(); // 0 = domingo ... 6 = sábado
+  return sumarDias(fecha, -((dia + 6) % 7));
+}
+
+// Producto con más unidades en cada ciudad. Una pasada agrupando en Maps.
+// Los máximos se buscan sobre los grupos (ciudad y producto), no sobre las ventas.
+function productoEstrellaPorCiudad(ventas) {
+  const porCiudad = new Map(); // ciudad -> (producto -> unidades)
+  for (const venta of ventas) {
+    const ciudad = titulo(venta.ciudad);
+    if (!porCiudad.has(ciudad)) {
+      porCiudad.set(ciudad, new Map());
+    }
+    const productos = porCiudad.get(ciudad);
+    productos.set(venta.producto, (productos.get(venta.producto) || 0) + venta.cantidad);
+  }
+
+  const resultado = [];
+  for (const [ciudad, productos] of porCiudad) {
+    let estrella = null;
+    for (const [producto, unidades] of productos) {
+      if (
+        estrella === null ||
+        unidades > estrella.unidades ||
+        (unidades === estrella.unidades && producto < estrella.producto)
+      ) {
+        estrella = { producto, unidades };
+      }
+    }
+    resultado.push({ ciudad, producto: estrella.producto, unidades: estrella.unidades });
+  }
+  return resultado;
+}
+
+// Pareja de productos que más clientes distintos compraron.
+// Los ciclos internos recorren los productos de UN cliente (como máximo p = 5), no las n ventas.
+function comboRegaloSugerido(ventas) {
+  const productosPorCliente = new Map(); // cliente -> Set de productos
+  for (const venta of ventas) {
+    if (!productosPorCliente.has(venta.cliente)) {
+      productosPorCliente.set(venta.cliente, new Set());
+    }
+    productosPorCliente.get(venta.cliente).add(venta.producto);
+  }
+
+  const parejas = new Map(); // "producto A + producto B" -> clientes que compraron ambos
+  for (const productos of productosPorCliente.values()) {
+    const lista = [...productos].sort();
+    for (let i = 0; i < lista.length; i++) {
+      for (let j = i + 1; j < lista.length; j++) {
+        const clave = lista[i] + " + " + lista[j];
+        parejas.set(clave, (parejas.get(clave) || 0) + 1);
+      }
+    }
+  }
+
+  let mejor = null;
+  for (const [combo, clientes] of parejas) {
+    if (mejor === null || clientes > mejor.clientes || (clientes === mejor.clientes && combo < mejor.combo)) {
+      mejor = { combo, clientes };
+    }
+  }
+  return mejor; // null si ningún cliente compró dos productos distintos
+}
+
+// Cliente recurrente (2 o más compras) que más dinero ha gastado
+function clienteParaCupon(ventas) {
+  const clientes = new Map(); // cliente -> { compras, gasto }
+  for (const venta of ventas) {
+    const dato = clientes.get(venta.cliente) || { compras: 0, gasto: 0 };
+    dato.compras += 1;
+    dato.gasto += valorVenta(venta);
+    clientes.set(venta.cliente, dato);
+  }
+
+  let elegido = null;
+  for (const [cliente, dato] of clientes) {
+    if (dato.compras < 2) continue;
+    if (
+      elegido === null ||
+      dato.gasto > elegido.gasto ||
+      (dato.gasto === elegido.gasto && cliente < elegido.cliente)
+    ) {
+      elegido = { cliente, compras: dato.compras, gasto: dato.gasto };
+    }
+  }
+  return elegido; // null si no hay clientes recurrentes
+}
+
+// Semana (lunes a domingo) con más ventas. Guarda en caché la semana de cada fecha
+// para no convertir la misma fecha miles de veces.
+function mejorSemana(ventas) {
+  const totales = new Map(); // inicio de semana -> total vendido
+  const cache = new Map();   // fecha -> inicio de semana
+  for (const venta of ventas) {
+    let semana = cache.get(venta.fecha);
+    if (semana === undefined) {
+      semana = inicioSemana(venta.fecha);
+      cache.set(venta.fecha, semana);
+    }
+    totales.set(semana, (totales.get(semana) || 0) + valorVenta(venta));
+  }
+
+  let mejor = null;
+  for (const [semana, total] of totales) {
+    if (mejor === null || total > mejor.total || (total === mejor.total && semana < mejor.inicio)) {
+      mejor = { inicio: semana, total };
+    }
+  }
+  if (mejor === null) return null;
+  return { inicio: mejor.inicio, fin: sumarDias(mejor.inicio, 6), total: mejor.total };
+}
+
 module.exports = {
   valorVenta,
   normalizar,
@@ -279,4 +403,8 @@ module.exports = {
   clientesRecurrentesSet,
   comprasPorCliente,
   clientesRecurrentesMap,
+  productoEstrellaPorCiudad,
+  comboRegaloSugerido,
+  clienteParaCupon,
+  mejorSemana,
 };
