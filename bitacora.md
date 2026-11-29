@@ -789,3 +789,74 @@ El resultado nunca supera el presupuesto. Con $40.000 el algoritmo retorna `null
 ## Verificación — microreto 3
 
 Se ejecutó `node src/verificarVentanas.js`. Las versiones de fuerza bruta y ventana deslizante coincidieron en septiembre y en 100.000 días; se verificaron k mayor que n, arreglo vacío, presupuestos $100.000, $140.000 y $40.000, y catálogo vacío. Resultado: TODO OK.
+
+---
+
+# DÍA 3 — MINIRETO 4
+Integración, comparación de versiones y lanzamiento v1.0.
+
+## Definiciones de las secciones nuevas del reporte — Punto 1, minireto 4 del día 3
+
+| Sección | Definición | Decisión de empate | Tiempo | Espacio |
+|---|---|---|---|---|
+| Producto estrella por ciudad | Producto con más unidades vendidas en cada ciudad | Gana el primero por orden alfabético | O(n) | O(g·p) |
+| Combo de regalo sugerido | Pareja de productos que más clientes distintos compraron | Gana la primera pareja por orden alfabético | O(n) con p constante | O(c·p) |
+| Cliente para cupón | Cliente recurrente (2 o más compras) con mayor gasto total | Gana el código menor | O(n) | O(c) |
+| Mejor semana | Semana de lunes a domingo con mayor total vendido | Gana la semana más antigua | O(n) | O(s) |
+
+- **Una pasada:** las cuatro agrupan en un Map recorriendo las ventas una sola vez. El máximo se busca después sobre los grupos (ciudades, parejas, clientes, semanas), que son muchos menos que las ventas.
+- **Ciclos anidados en comboRegaloSugerido:** recorren los productos de un solo cliente (máximo 5), no las n ventas, así que no son O(n²).
+- **mejorSemana:** guarda en caché la semana de cada fecha para no convertir la misma fecha cientos de miles de veces.
+
+## Resumen de los 12 MiniRetos — Punto 6, minireto 4 del día 3
+
+> Los MiniRetos 10 y 11 están descritos según las funciones que se construyeron para el reporte final. Ajusta esas dos filas si en tu curso se hicieron con otro alcance.
+
+### Día 1
+
+| MiniReto | Qué construí | Evidencia |
+|---|---|---|
+| 1 (día 1) | Repositorio, estructura, datos.js con las 12 ventas (con sus errores), explorar.js, diccionario de datos y casos borde | Primer commit y push |
+| 2 (día 1) | Plan en pseudocódigo y funciones con ciclos: valorVenta, totalVendido, unidadesVendidas, ventaMayor, ticketPromedio y ventasPorCiudad | Tablas de traza |
+| 3 (día 1) | Versiones con map, filter y reduce, verificar.js (OK o DIFERENTE) y las agrupaciones totalPorCiudad, unidadesPorProducto y topProductosPorValor | verificar.js en TODO OK |
+| 4 (día 1) | Reporte v0.1, ventasDelDia, depuración de "Bogotá aparece dos veces" y "ticket promedio NaN", README | Tag v0.1 y depurar.js |
+
+### Día 2
+
+| MiniReto | Qué construí | Evidencia |
+|---|---|---|
+| 1 (día 2) | Generador de ventas, versiones con contador de operaciones, predicción y medición con n de 100 a 100.000, clasificación O(1) y O(n) | Tabla de operaciones y razones de crecimiento |
+| 2 (día 2) | Diagnóstico de clientesRecurrentes: traza, n(n − 1)/2 comparaciones, tiempos reales, proyección y costo oculto de includes | Tiempos medidos y conclusión para la gerente |
+| 3 (día 2) | Complejidad espacial: totalCiudad en cadena contra una pasada, clasificación del espacio de todas las funciones y decisión | Recorridos y arreglos nuevos contados |
+| 4 (día 2) | RENDIMIENTO.md v0.2 (tabla, proyección, riesgos y plan de optimización), medirRendimiento.js y revisión del informe | Tag v0.2 |
+
+### Día 3
+
+| MiniReto | Qué construí | Evidencia |
+|---|---|---|
+| 1 (día 3) | Optimización de clientes recurrentes con Set y Map, método de resolución de retos, verificación y mediciones | Original 779,86 ms (10.000 ventas), Set 16,99 ms y Map 13,53 ms (100.000 ventas) |
+| 2 (día 3) | Producto estrella por ciudad y combo de regalo sugerido | Verificados con los 12 datos |
+| 3 (día 3) | Cliente para cupón y mejor semana | Verificados con los 12 datos |
+| 4 (día 3) | Reporte final v1.0 con 10 secciones y parámetro de cantidad de ventas, comparación v0.1 contra v1.0, README de producto y lanzamiento | Tag v1.0 y verificación con un clon limpio |
+
+## Estrategia de resolución en cada optimización — Punto 6, minireto 4 del día 3
+
+| Optimización | Problema | Estrategia aplicada | Resultado medido |
+|---|---|---|---|
+| Ciclos a map, filter y reduce (día 1, minireto 3) | Reescribir sin cambiar el resultado | Demostrar la equivalencia: ejecutar ciclo y método con los mismos datos y mostrar OK o DIFERENTE, incluso con arreglo vacío | Todos los pares dieron OK |
+| totalCiudad: cadena a una pasada (día 2, minireto 3) | La cadena crea 3 arreglos y copia n objetos | Contar recorridos y arreglos nuevos y eliminar los intermedios con un solo ciclo y un acumulador | Arreglos nuevos: 3 a 0. Espacio: O(n) a O(1). Visitas: ≈ 2,5n a n |
+| clientesRecurrentes: O(n²) a O(n) (día 3, minireto 1) | Cada venta se comparaba con todas las demás y includes recorría la lista otra vez | Método de resolución de retos: entender, ejemplos con casos borde, fuerza bruta y su costo, idea. Guardar lo ya visto en una estructura de búsqueda en tiempo constante (Set y Map) | 779,86 ms a 1,14 ms con 10.000 ventas; ≈ 78 s (estimado) a 16,99 ms con 100.000 |
+| Secciones nuevas del reporte (día 3, minireto 4) | Agregar cinco secciones sin volver a un costo cuadrático | Diseñar cada función en una sola pasada agrupando en un Map y buscar el máximo sobre los grupos; guardar en caché la semana de cada fecha | Reporte v1.0 con 100.000 ventas en [ ] ms (ver RENDIMIENTO.md) |
+
+### Lecciones de la semana
+1. Primero se mide y se demuestra, después se opina: cada afirmación de rendimiento tiene su tabla.
+2. Casi toda optimización se reduce a dos preguntas: ¿qué trabajo se repite? y ¿qué información puedo guardar para no buscarla otra vez?
+3. Se cambia memoria por tiempo cuando conviene: unas pocas decenas de miles de entradas en un Map ahorran minutos.
+4. Big O dice cómo crece el trabajo, no cuál es más rápido: dos versiones O(n) pueden diferir mucho en constante y en memoria.
+5. Un buen reporte separa calcular de imprimir, para poder medirlo.
+
+## Cierre del producto — Punto 6, minireto 4 del día 3
+
+- **Producto entregado:** motor de analítica Café Origen v1.0 con reporte final, README de producto, RENDIMIENTO.md y esta bitácora.
+- **Criterio de rendimiento:** node src/reporte.js 100000 tarda [ ] s de punta a punta (el criterio es menos de 5 s).
+- **Funciones O(n²) en el reporte final:** ninguna. La única del motor, clientesRecurrentes (original), ya no se usa.
