@@ -372,7 +372,7 @@ Medido en mi computador con Node.js, usando console.time y console.timeEnd, con 
 
 Fórmula: t(n) ≈ t(16.000) × (n / 16.000)², porque el tiempo crece como n².
 
-Dato base: con n = 16.000 la función tardó [ ] ms.
+Dato base: con n = 16.000 la función tardó 1967,6 ms (tabla de tiempos medidos más arriba).
 
 | n | Estimación | Cómo se calculó |
 |---|---|---|
@@ -398,10 +398,12 @@ Dato base: con n = 16.000 la función tardó [ ] ms.
 
 | n | al azar (ms) | peor caso (ms) | peor caso: veces más que antes |
 |---|---|---|---|
-| 500 | [ ] | [ ] | - |
-| 1.000 | [ ] | [ ] | [ ] |
-| 2.000 | [ ] | [ ] | [ ] |
-| 4.000 | [ ] | [ ] | [ ] |
+| 500 | 0,69 | 5,58 | - |
+| 1.000 | 5,41 | 25,2 | 4,52 |
+| 2.000 | 15,01 | 190,02 | 7,54 |
+| 4.000 | 64,55 | 2074,42 | 10,92 |
+
+> Estos cuatro tiempos se midieron con `node src/medirRecurrentes.js` en otro equipo, por eso no coinciden en milisegundos con los de arriba. Lo que importa es la razón: en el peor caso, al duplicar n el tiempo sube cada vez más (×4,5; ×7,5; ×10,9), alejándose de ×4 (cuadrático) y acercándose a ×8 o más (cúbico). Si quieres tus propios números, ejecuta ese comando en tu computador y cambia estas cifras.
 
 - **Conclusión:** en el peor caso, al duplicar n el tiempo se acerca a ×8 (cúbico) en vez de ×4 (cuadrático). Con datos normales includes suma un costo del mismo orden que el ciclo doble, pero en el peor caso lo empeora un orden más.
 
@@ -411,7 +413,7 @@ Dato base: con n = 16.000 la función tardó [ ] ms.
 
 El reporte averigua quién compró más de una vez tomando cada compra y comparándola con todas las compras que vienen después. Es como si, para saber qué clientes se repiten, alguien revisara cada factura contra todas las demás una por una.
 
-Con pocas ventas eso es instantáneo. Pero el trabajo no crece al mismo ritmo que las ventas, crece mucho más rápido: si el historial se duplica, el trabajo se multiplica por cuatro; si se multiplica por diez, el trabajo se multiplica por cien. Con un historial anual, con cientos de miles de compras, son decenas de miles de millones de comparaciones, y por eso el computador "se queda pensando varios minutos". En mis pruebas, con 16.000 ventas tardó [ ] segundos, y estimo que con un millón de ventas tardaría [ ].
+Con pocas ventas eso es instantáneo. Pero el trabajo no crece al mismo ritmo que las ventas, crece mucho más rápido: si el historial se duplica, el trabajo se multiplica por cuatro; si se multiplica por diez, el trabajo se multiplica por cien. Con un historial anual, con cientos de miles de compras, son decenas de miles de millones de comparaciones, y por eso el computador "se queda pensando varios minutos". En mis pruebas, con 16.000 ventas tardó unos 2 segundos, y estimo que con un millón de ventas tardaría unas 2,3 horas.
 
 Además, cada vez que el reporte encuentra un cliente repetido, vuelve a revisar desde el principio la lista de clientes que ya anotó, lo que empeora la lentitud cuando hay muchos clientes.
 
@@ -846,7 +848,7 @@ Integración, comparación de versiones y lanzamiento v1.0.
 | Ciclos a map, filter y reduce (día 1, minireto 3) | Reescribir sin cambiar el resultado | Demostrar la equivalencia: ejecutar ciclo y método con los mismos datos y mostrar OK o DIFERENTE, incluso con arreglo vacío | Todos los pares dieron OK |
 | totalCiudad: cadena a una pasada (día 2, minireto 3) | La cadena crea 3 arreglos y copia n objetos | Contar recorridos y arreglos nuevos y eliminar los intermedios con un solo ciclo y un acumulador | Arreglos nuevos: 3 a 0. Espacio: O(n) a O(1). Visitas: ≈ 2,5n a n |
 | clientesRecurrentes: O(n²) a O(n) (día 3, minireto 1) | Cada venta se comparaba con todas las demás y includes recorría la lista otra vez | Método de resolución de retos: entender, ejemplos con casos borde, fuerza bruta y su costo, idea. Guardar lo ya visto en una estructura de búsqueda en tiempo constante (Set y Map) | 779,86 ms a 1,14 ms con 10.000 ventas; ≈ 78 s (estimado) a 16,99 ms con 100.000 |
-| Secciones nuevas del reporte (día 3, minireto 4) | Agregar cinco secciones sin volver a un costo cuadrático | Diseñar cada función en una sola pasada agrupando en un Map y buscar el máximo sobre los grupos; guardar en caché la semana de cada fecha | Reporte v1.0 con 100.000 ventas en [ ] ms (ver RENDIMIENTO.md) |
+| Secciones nuevas del reporte (día 3, minireto 4) | Agregar cinco secciones sin volver a un costo cuadrático | Diseñar cada función en una sola pasada agrupando en un Map y buscar el máximo sobre los grupos; guardar en caché la semana de cada fecha | Reporte v1.0 con 100.000 ventas en 323,77 ms (ver RENDIMIENTO.md) |
 
 ### Lecciones de la semana
 1. Primero se mide y se demuestra, después se opina: cada afirmación de rendimiento tiene su tabla.
@@ -858,5 +860,5 @@ Integración, comparación de versiones y lanzamiento v1.0.
 ## Cierre del producto — Punto 6, minireto 4 del día 3
 
 - **Producto entregado:** motor de analítica Café Origen v1.0 con reporte final, README de producto, RENDIMIENTO.md y esta bitácora.
-- **Criterio de rendimiento:** node src/reporte.js 100000 tarda [ ] s de punta a punta (el criterio es menos de 5 s).
+- **Criterio de rendimiento:** node src/reporte.js 100000 tarda 1,10 s de punta a punta (el criterio es menos de 5 s: CUMPLE).
 - **Funciones O(n²) en el reporte final:** ninguna. La única del motor, clientesRecurrentes (original), ya no se usa.
